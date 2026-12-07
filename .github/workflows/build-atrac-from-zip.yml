@@ -1,4 +1,3 @@
-
 name: Build ATRAC Android from ZIP
 
 on:
@@ -13,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-            - name: Extract project
+      - name: Extract project
         run: |
           unzip -q UMD_Master_Studio_1_5_1_GitHub_Ready_ATRAC_Build.zip -d extracted
 
