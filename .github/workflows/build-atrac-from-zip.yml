@@ -1,0 +1,41 @@
+
+name: Build ATRAC Android from ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -q UMD_Master_Studio_1_5_1_GitHub_Ready_ATRAC_Build.zip -d extracted
+          cp -a extracted/UMDGen_Mobile_040/. .
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Configure NDK
+        run: |
+          NDK=$(find "$ANDROID_HOME/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
+
+      - name: Build encoder
+        run: bash native/build-android.sh
+
+      - name: Upload libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: umd-atrac-android-libs
+          path: app/src/main/jniLibs/**/libumd_atrac.so
+          if-no-files-found: error
