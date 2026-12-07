@@ -13,10 +13,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project
+            - name: Extract project
         run: |
           unzip -q UMD_Master_Studio_1_5_1_GitHub_Ready_ATRAC_Build.zip -d extracted
-          cp -a extracted/UMDGen_Mobile_040/. .
+
+          BUILD_SCRIPT=$(find extracted -type f -path "*/native/build-android.sh" -print -quit)
+
+          if [ -z "$BUILD_SCRIPT" ]; then
+            echo "ERRO: build-android.sh não encontrado dentro do ZIP"
+            find extracted -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$(dirname "$BUILD_SCRIPT")")
+          cp -a "$PROJECT_DIR/." .
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
